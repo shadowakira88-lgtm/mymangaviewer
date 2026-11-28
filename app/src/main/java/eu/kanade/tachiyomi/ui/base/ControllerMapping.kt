@@ -64,18 +64,30 @@ object ControllerMapping {
     fun keyFor(action: Action): Int = prefs.controllerKey(action.name, action.default).get()
 
     /**
-     * Assigns [keyCode] to [action]. Any other action that is active at the same time and used the same button
-     * loses it, otherwise the older assignment (e.g. Next page on R1) would keep winning.
+     * Assigns [keyCode] to [action]. Only another action of the SAME group (system / reading / magnifier) that used
+     * that button loses it: the groups are independent, so a button can do one thing in the system menus and
+     * another while reading or with the magnifier on.
      */
     fun setKey(action: Action, keyCode: Int) {
         Action.entries
-            .filter { it != action && overlaps(it.context, action.context) && keyFor(it) == keyCode }
+            .filter { it != action && it.context == action.context && keyFor(it) == keyCode }
             .forEach { prefs.controllerKey(it.name, it.default).set(KeyEvent.KEYCODE_UNKNOWN) }
         prefs.controllerKey(action.name, action.default).set(keyCode)
     }
 
-    private fun overlaps(a: Context, b: Context): Boolean =
-        Context.entries.any { c -> a in chain(c) && b in chain(c) }
+    /** Undo the earlier version that removed buttons across groups (system D-pad lost after setting reading keys). */
+    private val repaired by lazy {
+        val flag = Injekt.get<tachiyomi.core.common.preference.PreferenceStore>()
+            .getBoolean("controller_mapping_repair_v1", false)
+        if (!flag.get()) {
+            Action.entries.forEach {
+                val pref = prefs.controllerKey(it.name, it.default)
+                if (pref.isSet() && pref.get() == KeyEvent.KEYCODE_UNKNOWN) pref.delete()
+            }
+            flag.set(true)
+        }
+        true
+    }
 
     private fun isUserSet(action: Action) = prefs.controllerKey(action.name, action.default).isSet()
 
@@ -89,12 +101,17 @@ object ControllerMapping {
      */
     fun translate(event: KeyEvent, context: Context = Context.SYSTEM): KeyEvent? {
         if (capturing) return event
+        repaired
         val code = event.keyCode
-        val candidates = chain(context).flatMap { c -> Action.entries.filter { it.context == c } } +
-            if (context == Context.READING_MENU) listOf(Action.OPTION_MENU) else emptyList()
-        // A button the person assigned on purpose wins over a default assignment of the same button.
-        val matching = candidates.filter { keyFor(it) == code }
-        val action = matching.firstOrNull { isUserSet(it) } ?: matching.firstOrNull()
+        val groups = chain(context).map { c -> Action.entries.filter { it.context == c } } +
+            listOfNotNull(if (context == Context.READING_MENU) listOf(Action.OPTION_MENU) else null)
+        val candidates = groups.flatten()
+        // The current group decides first (reading / magnifier before system); inside a group a button the person
+        // assigned on purpose wins over a default one.
+        val action = groups.firstNotNullOfOrNull { group ->
+            val matching = group.filter { keyFor(it) == code }
+            matching.firstOrNull { isUserSet(it) } ?: matching.firstOrNull()
+        }
         if (action != null) {
             if (action.canonical == code) return event
             return KeyEvent(
