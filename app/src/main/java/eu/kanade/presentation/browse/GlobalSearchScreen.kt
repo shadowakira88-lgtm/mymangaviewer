@@ -52,6 +52,21 @@ fun GlobalSearchScreen(
     val kodiLayout by remember { Injekt.get<UiPreferences>().kodiLayout() }.collectAsState()
     // KMK <--
 
+    // KMK -->
+    if (kodiLayout && !bulkFavoriteState.selectionMode) {
+        eu.kanade.presentation.kodi.KodiSearchResultsPage(
+            title = state.searchQuery.orEmpty(),
+            items = state.items,
+            progress = state.progress,
+            total = state.total,
+            onPick = onClickItem,
+            onOpen = null,
+            onBack = navigateUp,
+        )
+        return
+    }
+    // KMK <--
+
     Scaffold(
         topBar = { scrollBehavior ->
             // KMK -->

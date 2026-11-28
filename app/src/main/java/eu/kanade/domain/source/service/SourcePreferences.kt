@@ -27,6 +27,11 @@ class SourcePreferences(
 
     fun incognitoExtensions() = preferenceStore.getStringSet("incognito_extensions", emptySet())
 
+    // KMK -->
+    /** Sources ticked in the Kodi source list; the Kodi search only looks in these (empty = every source). */
+    fun kodiSearchSources() = preferenceStore.getStringSet("kodi_search_sources", emptySet())
+    // KMK <--
+
     fun pinnedSources() = preferenceStore.getStringSet(
         // KMK -->
         PINNED_SOURCES_PREF_KEY,

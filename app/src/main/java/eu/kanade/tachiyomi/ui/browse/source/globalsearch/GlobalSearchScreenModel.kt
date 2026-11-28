@@ -22,7 +22,16 @@ class GlobalSearchScreenModel(
         // KMK <--
     }
 
+    // KMK -->
+    /** Set when the search was started from the Kodi source list: only the ticked sources are searched. */
+    private val onlySources: Set<Long>? = eu.kanade.presentation.kodi.KodiNav.pendingSearchSources
+        .also { eu.kanade.presentation.kodi.KodiNav.pendingSearchSources = null }
+    // KMK <--
+
     override fun getEnabledSources(): List<Source> {
+        // KMK -->
+        onlySources?.let { ids -> return super.getEnabledSources().filter { it.id in ids } }
+        // KMK <--
         return super.getEnabledSources()
             .filter { state.value.sourceFilter != SourceFilter.PinnedOnly || "${it.id}" in pinnedSources }
     }

@@ -173,6 +173,14 @@ object KodiSourcesScreen : Screen() {
         val cookiesCleared = stringResource(KMR.strings.menu_source_cookies_cleared)
         val sourcePrefs = remember { Injekt.get<SourcePreferences>() }
         val pinned by sourcePrefs.pinnedSources().changes().collectAsState(sourcePrefs.pinnedSources().get())
+        // KMK -->
+        val checked by sourcePrefs.kodiSearchSources().changes()
+            .collectAsState(sourcePrefs.kodiSearchSources().get())
+        val checkedLabel = stringResource(KMR.strings.kodi_migrate_checked)
+        val uncheckedLabel = stringResource(KMR.strings.kodi_migrate_unchecked)
+        val enabledIds = sources.map { it.id.toString() }.toSet()
+        val checkedCount = checked.count { it in enabledIds }
+        // KMK <--
         val items = sources
             .filter { !nsfwOnly || it.installedExtension?.isNsfw != false }
             .filter { nameFilter.isBlank() || it.name.contains(nameFilter, ignoreCase = true) }
@@ -182,11 +190,19 @@ object KodiSourcesScreen : Screen() {
                     .thenBy { it.name.lowercase() },
             )
             .map { source ->
+                // KMK -->
+                // Like the migrate list: a tap ticks / unticks the source for the search; Open is in the menu (Y).
+                val ticked = source.id.toString() in checked
                 KodiListItem(
-                    title = (if (source.id.toString() in pinned) "★ " else "") + source.name,
-                    subtitle = source.lang,
+                    title = (if (source.id.toString() in pinned) "★ " else "") + source.name + "    " +
+                        if (ticked) "\u2611" else "\u2610",
+                    subtitle = source.lang + "  -  " + if (ticked) checkedLabel else uncheckedLabel,
                     onLongClick = { menuSource = source },
-                ) { navigator.push(BrowseSourceScreen(source.id, null)) }
+                ) {
+                    val id = source.id.toString()
+                    sourcePrefs.kodiSearchSources().set(if (ticked) checked - id else checked + id)
+                }
+                // KMK <--
             }
         if (searchSource != null) {
             KodiKeyboardDialog(
@@ -219,6 +235,11 @@ object KodiSourcesScreen : Screen() {
                         val prefs = Injekt.get<SourcePreferences>()
                         prefs.globalSearchFilterState().set(true)
                         prefs.globalSearchPinnedState().set(SourceFilter.All)
+                        // KMK -->
+                        // Only the ticked sources (none ticked = every source).
+                        val ids = checked.filter { it in enabledIds }.mapNotNull { it.toLongOrNull() }.toSet()
+                        KodiNav.pendingSearchSources = ids.ifEmpty { null }
+                        // KMK <--
                         navigator.push(GlobalSearchScreen(query))
                     }
                 },
@@ -313,7 +334,18 @@ object KodiSourcesScreen : Screen() {
                 title = stringResource(MR.strings.label_sources),
                 items = items.ifEmpty { listOf(emptyItem()) },
                 headerActions = listOf(
-                    KodiListItem(stringResource(KMR.strings.kodi_sources_search)) { searching = true },
+                    // KMK -->
+                    KodiListItem(
+                        if (checkedCount > 0) {
+                            stringResource(KMR.strings.kodi_sources_search_checked, checkedCount)
+                        } else {
+                            stringResource(KMR.strings.kodi_sources_search)
+                        },
+                    ) { searching = true },
+                    KodiListItem(stringResource(KMR.strings.kodi_sources_uncheck_all)) {
+                        sourcePrefs.kodiSearchSources().set(emptySet())
+                    },
+                    // KMK <--
                     KodiListItem(
                         if (nameFilter.isBlank()) {
                             stringResource(KMR.strings.kodi_sources_filter)
