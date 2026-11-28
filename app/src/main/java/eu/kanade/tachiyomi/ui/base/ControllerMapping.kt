@@ -63,7 +63,21 @@ object ControllerMapping {
 
     fun keyFor(action: Action): Int = prefs.controllerKey(action.name, action.default).get()
 
-    fun setKey(action: Action, keyCode: Int) = prefs.controllerKey(action.name, action.default).set(keyCode)
+    /**
+     * Assigns [keyCode] to [action]. Any other action that is active at the same time and used the same button
+     * loses it, otherwise the older assignment (e.g. Next page on R1) would keep winning.
+     */
+    fun setKey(action: Action, keyCode: Int) {
+        Action.entries
+            .filter { it != action && overlaps(it.context, action.context) && keyFor(it) == keyCode }
+            .forEach { prefs.controllerKey(it.name, it.default).set(KeyEvent.KEYCODE_UNKNOWN) }
+        prefs.controllerKey(action.name, action.default).set(keyCode)
+    }
+
+    private fun overlaps(a: Context, b: Context): Boolean =
+        Context.entries.any { c -> a in chain(c) && b in chain(c) }
+
+    private fun isUserSet(action: Action) = prefs.controllerKey(action.name, action.default).isSet()
 
     fun reset() = Action.entries.forEach { prefs.controllerKey(it.name, it.default).delete() }
 
@@ -78,7 +92,9 @@ object ControllerMapping {
         val code = event.keyCode
         val candidates = chain(context).flatMap { c -> Action.entries.filter { it.context == c } } +
             if (context == Context.READING_MENU) listOf(Action.OPTION_MENU) else emptyList()
-        val action = candidates.firstOrNull { keyFor(it) == code }
+        // A button the person assigned on purpose wins over a default assignment of the same button.
+        val matching = candidates.filter { keyFor(it) == code }
+        val action = matching.firstOrNull { isUserSet(it) } ?: matching.firstOrNull()
         if (action != null) {
             if (action.canonical == code) return event
             return KeyEvent(

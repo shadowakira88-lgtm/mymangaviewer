@@ -626,6 +626,17 @@ class ReaderActivity : BaseActivity() {
             if (event.action == KeyEvent.ACTION_UP) toggleMenu()
             return true
         }
+        // Next / previous chapter buttons (whatever button is mapped to them) are handled here directly.
+        if (!viewModel.state.value.menuVisible || !kodiReaderUi) {
+            if (event.keyCode == KeyEvent.KEYCODE_N) {
+                if (event.action == KeyEvent.ACTION_UP) loadNextChapter()
+                return true
+            }
+            if (event.keyCode == KeyEvent.KEYCODE_P) {
+                if (event.action == KeyEvent.ACTION_UP) loadPreviousChapter()
+                return true
+            }
+        }
         if (magnifierActive) {
             // KMK -->
             // Speed 1..10 = 4..40 dp per press; holding the button only speeds up a little.
