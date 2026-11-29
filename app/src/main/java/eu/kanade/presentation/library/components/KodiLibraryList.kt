@@ -231,7 +231,11 @@ internal fun KodiLibraryList(
                         val manga = focused.libraryManga.manga
                         scope.launch {
                             val count = kodiQueueDownload(manga)
-                            context.toast(queuedText.replaceFirst("0", count.toString()))
+                            if (count < 0) {
+                                context.toast(tachiyomi.i18n.kmk.KMR.strings.kodi_download_no_storage)
+                            } else {
+                                context.toast(queuedText.replaceFirst("0", count.toString()))
+                            }
                         }
                     },
                 )

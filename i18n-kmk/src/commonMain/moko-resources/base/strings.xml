@@ -344,6 +344,10 @@
     <string name="reader_osd_lens_speed">Lens speed</string>
     <string name="kodi_sources_search_checked">Search checked (%1$d)</string>
     <string name="kodi_sources_uncheck_all">Uncheck all</string>
+    <string name="kodi_download_offline">chapters downloaded - can be read offline</string>
+    <string name="kodi_download_waiting">waiting</string>
+    <string name="kodi_download_no_storage">Set a storage folder first: Setting > Data and storage > Storage location</string>
+    <string name="kodi_download_added">Added to the Download list (Latest > Download)</string>
     <string name="latest_download">Download</string>
     <string name="kodi_download_pause">Pause downloads</string>
     <string name="kodi_download_start">Start downloads</string>
@@ -381,6 +385,7 @@
     <string name="chapter_menu_read">Mark as read</string>
     <string name="chapter_menu_unread">Mark as unread</string>
     <string name="chapter_menu_read_before">Mark all before as read</string>
+    <string name="chapter_menu_unread_before">Mark all before as unread</string>
     <string name="chapter_menu_download">Download</string>
     <string name="chapter_menu_delete_download">Delete download</string>
     <string name="chapter_menu_bookmark">Bookmark</string>

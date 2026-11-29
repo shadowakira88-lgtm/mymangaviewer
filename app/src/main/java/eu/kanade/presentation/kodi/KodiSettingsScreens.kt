@@ -3,10 +3,13 @@ package eu.kanade.presentation.kodi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -42,10 +45,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,6 +60,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
@@ -73,7 +75,6 @@ import eu.kanade.presentation.more.settings.screen.SettingsSecurityScreen
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.SettingsVrScreen
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
-import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
@@ -83,7 +84,6 @@ import eu.kanade.tachiyomi.data.updater.ElenaUpdater
 import eu.kanade.tachiyomi.ui.base.ControllerMapping
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
-import tachiyomi.domain.manga.model.MangaCover as DomainMangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
@@ -91,6 +91,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import tachiyomi.domain.manga.model.MangaCover as DomainMangaCover
 import cafe.adriel.voyager.core.screen.Screen as VoyagerScreen
 import eu.kanade.presentation.kodi.KodiAlertDialog as AlertDialog
 
@@ -213,16 +214,32 @@ fun KodiListPage(
                         .combinedClickable(onClick = press, onLongClick = item.onLongClick)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                 ) {
+                    // KMK -->
+                    // A highlighted line whose text is too long scrolls sideways so the whole title can be read.
+                    val marquee = if (shown) {
+                        Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 800)
+                    } else {
+                        Modifier
+                    }
                     Text(
                         item.title,
                         color = if (shown) KodiBlue else Color.White,
                         fontSize = 15.sp,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = if (shown) TextOverflow.Clip else TextOverflow.Ellipsis,
+                        modifier = marquee,
                     )
                     item.subtitle?.let {
-                        Text(it, color = KodiDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            it,
+                            color = KodiDim,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = if (shown) TextOverflow.Clip else TextOverflow.Ellipsis,
+                            modifier = marquee,
+                        )
                     }
+                    // KMK <--
                 }
             }
         }

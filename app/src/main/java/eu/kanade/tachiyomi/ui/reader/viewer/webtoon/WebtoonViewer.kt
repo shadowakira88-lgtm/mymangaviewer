@@ -413,23 +413,70 @@ class WebtoonViewer(
             }
             KeyEvent.KEYCODE_MENU -> if (isUp) activity.toggleMenu()
             // KMK -->
-            KeyEvent.KEYCODE_BUTTON_R1 -> if (isUp) scrollDown()
-            KeyEvent.KEYCODE_BUTTON_L1 -> if (isUp) scrollUp()
-            // KMK <--
+            // Next / previous page button: a press jumps to the next / previous page, holding it scrolls.
+            KeyEvent.KEYCODE_BUTTON_R1 -> holdOrPress(event, down = true) { jumpPage(1) }
+            KeyEvent.KEYCODE_BUTTON_L1 -> holdOrPress(event, down = false) { jumpPage(-1) }
 
             KeyEvent.KEYCODE_DPAD_LEFT,
             KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_PAGE_UP,
-            -> if (isUp) scrollUp()
+            -> holdOrPress(event, down = false) { scrollUp() }
 
             KeyEvent.KEYCODE_DPAD_RIGHT,
             KeyEvent.KEYCODE_DPAD_DOWN,
             KeyEvent.KEYCODE_PAGE_DOWN,
-            -> if (isUp) scrollDown()
+            -> holdOrPress(event, down = true) { scrollDown() }
+            // KMK <--
             else -> return false
         }
         return true
     }
+
+    // KMK -->
+    /** True once the current key press turned into a hold (then releasing it does not also jump). */
+    private var holding = false
+
+    /**
+     * A short press runs [onPress] when the button is released. Holding the button scrolls continuously; after
+     * two seconds of holding the scrolling gets faster (up to 4x).
+     */
+    private fun holdOrPress(event: KeyEvent, down: Boolean, onPress: () -> Unit) {
+        when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (event.repeatCount == 0) {
+                    holding = false
+                } else {
+                    holding = true
+                    val held = event.eventTime - event.downTime
+                    val speed = if (held < 2000) 1f else (1f + (held - 2000) / 1000f).coerceAtMost(4f)
+                    val step = (activity.resources.displayMetrics.heightPixels / 18f * speed).toInt()
+                    recycler.scrollBy(0, if (down) step else -step)
+                }
+            }
+            KeyEvent.ACTION_UP -> {
+                if (!holding) onPress()
+                holding = false
+            }
+        }
+    }
+
+    /** Moves to the start of the next (1) or previous (-1) page. */
+    private fun jumpPage(delta: Int) {
+        val items = adapter.items
+        val index = items.indexOf(currentPage)
+        if (index == -1) {
+            if (delta > 0) scrollDown() else scrollUp()
+            return
+        }
+        val target = (index + delta).coerceIn(0, items.lastIndex)
+        if (target == index) {
+            if (delta > 0) scrollDown() else scrollUp()
+            return
+        }
+        layoutManager.scrollToPositionWithOffset(target, 0)
+        onScrolled(pos = target)
+    }
+    // KMK <--
 
     /**
      * Called from the containing activity when a generic motion [event] is received. It should

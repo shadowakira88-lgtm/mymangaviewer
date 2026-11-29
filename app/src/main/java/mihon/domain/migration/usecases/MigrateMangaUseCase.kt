@@ -133,8 +133,12 @@ class MigrateMangaUseCase(
             }
 
             // Update categories
-            if (MigrationFlag.CATEGORY in flags) {
-                val categoryIds = getCategories.await(current.id).map { it.id }
+            // KMK -->
+            // Always keep the groups: a migrated manga takes the place of the old one in the same group(s)
+            // (there is no "Library" default list to fall back to).
+            run {
+                // KMK <--
+                val categoryIds = getCategories.await(current.id).map { it.id }.filter { it != 0L }
                 setMangaCategories.await(target.id, categoryIds)
             }
 

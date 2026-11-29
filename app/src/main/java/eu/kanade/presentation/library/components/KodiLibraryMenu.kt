@@ -59,7 +59,11 @@ fun KodiLibraryMenu(
                 KodiListItem(stringResource(KMR.strings.kodi_download_manga)) {
                     scope.launch {
                         val count = eu.kanade.presentation.kodi.queueMangaDownload(manga)
-                        context.toast(queuedText.replaceFirst("0", count.toString()))
+                        if (count < 0) {
+                            context.toast(tachiyomi.i18n.kmk.KMR.strings.kodi_download_no_storage)
+                        } else {
+                            context.toast(queuedText.replaceFirst("0", count.toString()))
+                        }
                     }
                     onDismiss()
                 },

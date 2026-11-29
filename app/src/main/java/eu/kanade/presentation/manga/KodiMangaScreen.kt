@@ -8,9 +8,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,11 +54,13 @@ import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.ui.manga.MangaScreenModel
+import eu.kanade.tachiyomi.util.system.toast
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.i18n.stringResource
+import uy.kohesive.injekt.api.get
 
 // KMK -->
 private val KodiBlue = Color(0xFF6CA9D9)
@@ -106,6 +108,15 @@ fun KodiMangaScreen(
                     onDismiss = { menuChapter = null },
                     onMarkRead = { onMultiMarkAsReadClicked(listOf(item.chapter), it) },
                     onMarkPrevious = { onMarkPreviousAsRead(item.chapter) },
+                    // KMK -->
+                    onMarkPreviousUnread = {
+                        // older chapters = after this one in source order
+                        val before = state.chapters
+                            .map { it.chapter }
+                            .filter { it.sourceOrder > item.chapter.sourceOrder }
+                        if (before.isNotEmpty()) onMultiMarkAsReadClicked(before, false)
+                    },
+                    // KMK <--
                     onBookmark = { onMultiBookmarkClicked(listOf(item.chapter), !item.chapter.bookmark) },
                     onDownload = { action -> onDownloadChapter?.invoke(listOf(item), action) },
                 )
@@ -219,9 +230,20 @@ fun KodiMangaScreen(
                         KodiButton(text = stringResource(MR.strings.migrate), onClick = onMigrateClicked)
                     }
                     if (onDownloadChapter != null) {
+                        val context = androidx.compose.ui.platform.LocalContext.current
                         KodiButton(
                             text = stringResource(KMR.strings.chapter_menu_download),
-                            onClick = { onDownloadChapter(state.chapters, ChapterDownloadAction.START) },
+                            onClick = {
+                                // KMK -->
+                                val storage = uy.kohesive.injekt.Injekt.get<tachiyomi.domain.storage.service.StorageManager>()
+                                if (storage.getDownloadsDirectory() == null) {
+                                    context.toast(KMR.strings.kodi_download_no_storage)
+                                } else {
+                                    onDownloadChapter(state.chapters, ChapterDownloadAction.START)
+                                    context.toast(KMR.strings.kodi_download_added)
+                                }
+                                // KMK <--
+                            },
                         )
                     }
                     if (state.trackingCount > 0 || state.hasLoggedInTrackers) {
@@ -288,6 +310,7 @@ private fun KodiChapterMenu(
     onDismiss: () -> Unit,
     onMarkRead: (Boolean) -> Unit,
     onMarkPrevious: () -> Unit,
+    onMarkPreviousUnread: () -> Unit,
     onBookmark: () -> Unit,
     onDownload: (ChapterDownloadAction) -> Unit,
 ) {
@@ -305,6 +328,12 @@ private fun KodiChapterMenu(
         add(
             eu.kanade.presentation.kodi.KodiListItem(stringResource(KMR.strings.chapter_menu_read_before)) {
                 onMarkPrevious()
+                onDismiss()
+            },
+        )
+        add(
+            eu.kanade.presentation.kodi.KodiListItem(stringResource(KMR.strings.chapter_menu_unread_before)) {
+                onMarkPreviousUnread()
                 onDismiss()
             },
         )
