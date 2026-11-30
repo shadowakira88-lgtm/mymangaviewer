@@ -75,7 +75,10 @@ fun KodiHome(
     updateLabel: String,
     onUpdateAll: () -> Unit,
 ) {
-    var selected by remember { mutableIntStateOf(0) }
+    // KMK -->
+    // Start on the middle entry (Library).
+    var selected by remember { mutableIntStateOf(menu.size / 2) }
+    // KMK <--
     val firstMenuFocus = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {

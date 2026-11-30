@@ -333,7 +333,30 @@ object HomeScreen : Screen() {
         var groupMenu by remember { mutableStateOf<tachiyomi.domain.category.model.Category?>(null) }
         var groupMenuOpen by remember { mutableStateOf(false) }
 
+        // KMK -->
+        // Order: History (left), Latest, Library (middle), Browse, Elenaku.
         val menu = listOf(
+            KodiMenuEntry(
+                title = HistoryTab.options.title,
+                actions = listOf(
+                    KodiMenuAction(HistoryTab.options.title) { navigator.push(KodiHistoryScreen) },
+                ),
+            ),
+            // KMK <--
+            KodiMenuEntry(
+                title = stringResource(KMR.strings.kodi_menu_latest),
+                actions = listOf(
+                    KodiMenuAction(stringResource(KMR.strings.latest_updates)) {
+                        navigator.push(KodiUpdatesScreen)
+                    },
+                    KodiMenuAction(stringResource(KMR.strings.latest_bookmarks)) {
+                        navigator.push(KodiBookmarksScreen)
+                    },
+                    KodiMenuAction(stringResource(KMR.strings.latest_download)) {
+                        navigator.push(KodiDownloadScreen)
+                    },
+                ),
+            ),
             KodiMenuEntry(
                 title = LibraryTab.options.title,
                 // KMK -->
@@ -363,26 +386,6 @@ object HomeScreen : Screen() {
                     groupMenuOpen = true
                 },
                 // KMK <--
-            ),
-            KodiMenuEntry(
-                title = stringResource(KMR.strings.kodi_menu_latest),
-                actions = listOf(
-                    KodiMenuAction(stringResource(KMR.strings.latest_updates)) {
-                        navigator.push(KodiUpdatesScreen)
-                    },
-                    KodiMenuAction(stringResource(KMR.strings.latest_bookmarks)) {
-                        navigator.push(KodiBookmarksScreen)
-                    },
-                    KodiMenuAction(stringResource(KMR.strings.latest_download)) {
-                        navigator.push(KodiDownloadScreen)
-                    },
-                ),
-            ),
-            KodiMenuEntry(
-                title = HistoryTab.options.title,
-                actions = listOf(
-                    KodiMenuAction(HistoryTab.options.title) { navigator.push(KodiHistoryScreen) },
-                ),
             ),
             KodiMenuEntry(
                 title = BrowseTab.options.title,
