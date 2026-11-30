@@ -3,7 +3,6 @@ package eu.kanade.presentation.kodi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,11 +30,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -108,21 +105,11 @@ fun KodiHome(
                 .fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(88.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.verticalGradient(listOf(Color(0xFF3D7FC0), Color(0xFF2A95B7))),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = painterResource(eu.kanade.tachiyomi.R.drawable.elena_icon_fg),
-                    contentDescription = null,
-                    modifier = Modifier.size(88.dp),
-                )
-            }
+            Image(
+                painter = painterResource(eu.kanade.tachiyomi.R.drawable.elena_logo),
+                contentDescription = null,
+                modifier = Modifier.size(120.dp),
+            )
             KodiUpdateButton(
                 label = updateLabel,
                 onClick = onUpdateAll,
