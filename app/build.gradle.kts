@@ -60,7 +60,10 @@ android {
     buildTypes {
         val debug by getting {
             applicationIdSuffix = ".dev"
-            versionNameSuffix = "-${getCommitCount()}"
+            // KMK -->
+            // CI run number as the last part of the version, so Elena Installer can compare versions.
+            versionNameSuffix = "-${System.getenv("GITHUB_RUN_NUMBER") ?: getCommitCount()}"
+            // KMK <--
             isPseudoLocalesEnabled = true
         }
         val release by getting {

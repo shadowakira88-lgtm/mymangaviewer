@@ -62,3 +62,14 @@ jobs:
             --target "${{ github.sha }}" \
             --title "ElenaManga latest build" \
             --notes "Built from branch ${{ github.ref_name }} (${{ github.sha }}). ElenaManga.apk is for 64-bit ARM phones (most phones); use ElenaManga-universal.apk if it does not install."
+          # Numbered release (v1.14.<run number>) for Elena Installer, which compares the last number of the tag
+          # with the installed version. The rolling "latest" release above stays for the in-app updater.
+          TAG="v1.14.${{ github.run_number }}"
+          gh release create "$TAG" ElenaManga.apk \
+            --target "${{ github.sha }}" \
+            --title "ElenaManga $TAG" \
+            --notes "Built from branch ${{ github.ref_name }} (${{ github.sha }})."
+          # Keep only the newest numbered release.
+          for OLD in $(gh release list --limit 100 --json tagName -q '.[].tagName' || true); do
+            case "$OLD" in v1.14.*) [ "$OLD" != "$TAG" ] && gh release delete "$OLD" --cleanup-tag --yes || true ;; esac
+          done
