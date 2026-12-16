@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegateImpl
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegate
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegateImpl
 import eu.kanade.tachiyomi.ui.base.vr.VrCalibration
+import eu.kanade.tachiyomi.ui.base.vr.VrGuide
 import eu.kanade.tachiyomi.ui.base.vr.VrSbsLayout
 import eu.kanade.tachiyomi.ui.base.vr.VrState
 import eu.kanade.tachiyomi.util.system.prepareTabletUiContext
@@ -70,22 +71,37 @@ open class BaseActivity :
         vrLayout = vr
 
         val uiPreferences = Injekt.get<UiPreferences>()
-        val density = resources.displayMetrics.density
         var wasEnabled = false
 
-        combine(
-            uiPreferences.vrUiScale().changes(),
-            uiPreferences.vrEyeFill().changes(),
-            uiPreferences.vrAspect().changes(),
-            uiPreferences.vrSeparation().changes(),
-            uiPreferences.vrOffsetY().changes(),
-        ) { uiScale, eyeFill, aspect, separation, offsetY ->
+        val prefs = listOf(
+            uiPreferences.vrUiScale(), uiPreferences.vrSystemZoom(), uiPreferences.vrAspect(),
+            uiPreferences.vrEyeDistance(), uiPreferences.vrOffsetY(), uiPreferences.vrOffsetX(),
+            uiPreferences.vrBoxW(), uiPreferences.vrBoxH(),
+            uiPreferences.vrCutL(), uiPreferences.vrCutR(), uiPreferences.vrCutT(), uiPreferences.vrCutB(),
+            uiPreferences.vrLeftX(), uiPreferences.vrLeftY(), uiPreferences.vrRightX(), uiPreferences.vrRightY(),
+        )
+        combine(prefs.map { it.changes() } + VrGuide.on) { v ->
+            fun i(n: Int) = v[n] as Int
+            val uiScale = i(0) / 100f * i(1) / 100f
+            val bw = i(6) / 100f
+            val bh = i(7) / 100f
+            var l = (1f - bw) / 2f + i(8) / 100f
+            var r = (1f + bw) / 2f - i(9) / 100f
+            var t = (1f - bh) / 2f + i(10) / 100f
+            var b = (1f + bh) / 2f - i(11) / 100f
+            if (r - l < 0.2f) { val m = (l + r) / 2f; l = m - 0.1f; r = m + 0.1f }
+            if (b - t < 0.2f) { val m = (t + b) / 2f; t = m - 0.1f; b = m + 0.1f }
+            val eye = i(3).toFloat()
+            val h = i(5).toFloat()
+            val vShift = i(4).toFloat()
             VrCalibration(
-                uiScale = uiScale / 100f,
-                eyeFill = eyeFill / 100f,
-                aspect = aspect / 100f,
-                separationPx = separation * density,
-                offsetYPx = offsetY * density,
+                uiScale = uiScale,
+                aspect = i(2) / 100f,
+                frameL = l, frameT = t, frameR = r, frameB = b,
+                // Left eye moves right (+) and right eye left (-) as the eye distance grows.
+                offXPx = floatArrayOf(eye + h + i(12), -eye + h + i(14)),
+                offYPx = floatArrayOf(vShift + i(13), vShift + i(15)),
+                guide = v[16] as Boolean,
             )
         }
             .onEach { vr.calibration = it }

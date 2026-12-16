@@ -1,5 +1,10 @@
 package eu.kanade.presentation.reader
 
+import eu.kanade.tachiyomi.ui.base.vr.VrGuide
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -361,47 +366,109 @@ private fun OsdSeekBar(currentPage: Int, totalPages: Int, onPageIndexChange: (In
 
 private fun Modifier.onSizeChangedCompat(onSize: (IntSize) -> Unit): Modifier = this.onSizeChanged(onSize)
 
-/** VR calibration, drawn inside the reader UI so it is mirrored into both eyes. */
+/** VR calibration, drawn inside the reader UI so it is mirrored into both eyes. Same list and order as the settings screen. */
 @Composable
 private fun KodiVrPanel(onClose: () -> Unit) {
     val prefs = remember { Injekt.get<UiPreferences>() }
+    // While the panel is open the frame of each eye is outlined.
+    DisposableEffect(Unit) {
+        VrGuide.on.value = true
+        onDispose { VrGuide.on.value = false }
+    }
     val uiScale by prefs.vrUiScale().collectAsState()
-    val eyeFill by prefs.vrEyeFill().collectAsState()
+    val sysZoom by prefs.vrSystemZoom().collectAsState()
     val aspect by prefs.vrAspect().collectAsState()
-    val separation by prefs.vrSeparation().collectAsState()
+    val eyeDistance by prefs.vrEyeDistance().collectAsState()
     val offsetY by prefs.vrOffsetY().collectAsState()
+    val offsetX by prefs.vrOffsetX().collectAsState()
+    val boxW by prefs.vrBoxW().collectAsState()
+    val boxH by prefs.vrBoxH().collectAsState()
+    val cutL by prefs.vrCutL().collectAsState()
+    val cutR by prefs.vrCutR().collectAsState()
+    val cutT by prefs.vrCutT().collectAsState()
+    val cutB by prefs.vrCutB().collectAsState()
+    val leftX by prefs.vrLeftX().collectAsState()
+    val leftY by prefs.vrLeftY().collectAsState()
+    val rightX by prefs.vrRightX().collectAsState()
+    val rightY by prefs.vrRightY().collectAsState()
 
     Column(
         modifier = Modifier
+            .heightIn(max = 260.dp)
             .background(Color(0xE6101418), RoundedCornerShape(6.dp))
             .border(BorderStroke(1.dp, OsdBlue), RoundedCornerShape(6.dp))
-            .padding(10.dp),
+            .padding(10.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        VrRow(stringResource(KMR.strings.vr_eye_distance), eyeDistance, " px") {
+            prefs.vrEyeDistance().set((eyeDistance + it * 5).coerceIn(-300, 300))
+        }
+        VrRow(stringResource(KMR.strings.vr_vertical_shift), offsetY, " px") {
+            prefs.vrOffsetY().set((offsetY + it * 5).coerceIn(-200, 200))
+        }
+        VrRow(stringResource(KMR.strings.vr_horizontal_shift), offsetX, " px") {
+            prefs.vrOffsetX().set((offsetX + it * 5).coerceIn(-300, 300))
+        }
         VrRow(stringResource(KMR.strings.vr_ui_size), uiScale, "%") {
             prefs.vrUiScale().set((uiScale + it * 5).coerceIn(30, 150))
         }
-        VrRow(stringResource(KMR.strings.vr_eye_area), eyeFill, "%") {
-            prefs.vrEyeFill().set((eyeFill + it * 5).coerceIn(50, 100))
+        VrRow(stringResource(KMR.strings.vr_system_zoom), sysZoom, "%") {
+            prefs.vrSystemZoom().set((sysZoom + it * 5).coerceIn(50, 150))
         }
-        VrRow(stringResource(KMR.strings.vr_pixel_ratio), aspect, "%") {
-            prefs.vrAspect().set((aspect + it * 5).coerceIn(50, 150))
+        VrRow(stringResource(KMR.strings.vr_resize_h_both), boxW, "%") {
+            prefs.vrBoxW().set((boxW + it * 5).coerceIn(30, 100))
         }
-        VrRow(stringResource(KMR.strings.vr_eye_separation), separation, " dp") {
-            prefs.vrSeparation().set((separation + it * 2).coerceIn(-100, 100))
+        VrRow(stringResource(KMR.strings.vr_resize_h_right), cutR, "%") {
+            prefs.vrCutR().set((cutR + it * 5).coerceIn(0, 60))
         }
-        VrRow(stringResource(KMR.strings.vr_vertical_shift), offsetY, " dp") {
-            prefs.vrOffsetY().set((offsetY + it * 2).coerceIn(-100, 100))
+        VrRow(stringResource(KMR.strings.vr_resize_h_left), cutL, "%") {
+            prefs.vrCutL().set((cutL + it * 5).coerceIn(0, 60))
+        }
+        VrRow(stringResource(KMR.strings.vr_resize_v_both), boxH, "%") {
+            prefs.vrBoxH().set((boxH + it * 5).coerceIn(30, 100))
+        }
+        VrRow(stringResource(KMR.strings.vr_resize_v_up), cutT, "%") {
+            prefs.vrCutT().set((cutT + it * 5).coerceIn(0, 60))
+        }
+        VrRow(stringResource(KMR.strings.vr_resize_v_down), cutB, "%") {
+            prefs.vrCutB().set((cutB + it * 5).coerceIn(0, 60))
+        }
+        VrRow(stringResource(KMR.strings.vr_left_eye_vertical), leftY, " px") {
+            prefs.vrLeftY().set((leftY + it).coerceIn(-150, 150))
+        }
+        VrRow(stringResource(KMR.strings.vr_right_eye_vertical), rightY, " px") {
+            prefs.vrRightY().set((rightY + it).coerceIn(-150, 150))
+        }
+        VrRow(stringResource(KMR.strings.vr_left_eye_horizontal), leftX, " px") {
+            prefs.vrLeftX().set((leftX + it).coerceIn(-150, 150))
+        }
+        VrRow(stringResource(KMR.strings.vr_right_eye_horizontal), rightX, " px") {
+            prefs.vrRightX().set((rightX + it).coerceIn(-150, 150))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OsdButton(label = stringResource(KMR.strings.vr_reset), onClick = {
                 prefs.vrUiScale().delete()
-                prefs.vrEyeFill().delete()
-                prefs.vrAspect().delete()
-                prefs.vrSeparation().delete()
+                prefs.vrSystemZoom().delete()
+                prefs.vrEyeDistance().delete()
                 prefs.vrOffsetY().delete()
+                prefs.vrOffsetX().delete()
+                prefs.vrBoxW().delete()
+                prefs.vrBoxH().delete()
+                prefs.vrCutL().delete()
+                prefs.vrCutR().delete()
+                prefs.vrCutT().delete()
+                prefs.vrCutB().delete()
+                prefs.vrLeftX().delete()
+                prefs.vrLeftY().delete()
+                prefs.vrRightX().delete()
+                prefs.vrRightY().delete()
             })
             OsdButton(label = stringResource(KMR.strings.reader_osd_close), onClick = onClose)
+        }
+        // ElenaManga extra (below Reset calibration)
+        VrRow(stringResource(KMR.strings.vr_pixel_ratio), aspect, "%") {
+            prefs.vrAspect().set((aspect + it * 5).coerceIn(50, 150))
         }
     }
 }
@@ -409,7 +476,7 @@ private fun KodiVrPanel(onClose: () -> Unit) {
 @Composable
 private fun VrRow(label: String, value: Int, unit: String, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(label, color = Color.White, fontSize = 13.sp, modifier = Modifier.width(150.dp), maxLines = 1)
+        Text(label, color = Color.White, fontSize = 13.sp, modifier = Modifier.width(230.dp), maxLines = 1)
         OsdButton(label = "−", onClick = { onChange(-1) })
         Text("$value$unit", color = OsdBlue, fontSize = 13.sp, modifier = Modifier.width(64.dp))
         OsdButton(label = "+", onClick = { onChange(1) })

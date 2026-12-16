@@ -40,17 +40,37 @@ class UiPreferences(
     /** VR: UI size in percent. Smaller means more room for the layout in each eye. */
     fun vrUiScale() = preferenceStore.getInt("pref_vr_ui_scale", 50)
 
-    /** VR: how much of each eye's half of the screen is used, in percent. */
-    fun vrEyeFill() = preferenceStore.getInt("pref_vr_eye_fill", 90)
-
-    /** VR: pixel ratio (horizontal stretch), in percent. */
+    /** VR: pixel ratio (horizontal stretch), in percent. Extra, below Reset calibration. */
     fun vrAspect() = preferenceStore.getInt("pref_vr_aspect", 100)
 
-    /** VR: eye separation in dp, positive moves the two images apart. */
-    fun vrSeparation() = preferenceStore.getInt("pref_vr_separation", 0)
+    // Shared Elena VR calibration (same list and meaning as ElenaKodi, Elena Launcher and Shadow Explorer).
+    /** VR: eye distance in px, positive moves the two views closer to the middle. */
+    fun vrEyeDistance() = preferenceStore.getInt("pref_vr2_eye_distance", 0)
 
-    /** VR: vertical shift in dp, positive moves down. */
+    /** VR: vertical shift in px, positive moves down. */
     fun vrOffsetY() = preferenceStore.getInt("pref_vr_offset_y", 0)
+
+    /** VR: horizontal shift in px, positive moves right. */
+    fun vrOffsetX() = preferenceStore.getInt("pref_vr2_offset_x", 0)
+
+    /** VR: system zoom (both eyes), percent. */
+    fun vrSystemZoom() = preferenceStore.getInt("pref_vr2_system_zoom", 100)
+
+    /** VR: size of each eye's view, percent (both sides). */
+    fun vrBoxW() = preferenceStore.getInt("pref_vr2_box_w", 100)
+    fun vrBoxH() = preferenceStore.getInt("pref_vr2_box_h", 100)
+
+    /** VR: percent trimmed from one side of each eye's view. */
+    fun vrCutL() = preferenceStore.getInt("pref_vr2_cut_l", 0)
+    fun vrCutR() = preferenceStore.getInt("pref_vr2_cut_r", 0)
+    fun vrCutT() = preferenceStore.getInt("pref_vr2_cut_t", 0)
+    fun vrCutB() = preferenceStore.getInt("pref_vr2_cut_b", 0)
+
+    /** VR: per-eye calibration in px. */
+    fun vrLeftX() = preferenceStore.getInt("pref_vr2_left_x", 0)
+    fun vrLeftY() = preferenceStore.getInt("pref_vr2_left_y", 0)
+    fun vrRightX() = preferenceStore.getInt("pref_vr2_right_x", 0)
+    fun vrRightY() = preferenceStore.getInt("pref_vr2_right_y", 0)
 
     /** Controller mapping: key code assigned to an action (see ControllerMapping). */
     /** How many times the reader magnifier lens zooms in. */

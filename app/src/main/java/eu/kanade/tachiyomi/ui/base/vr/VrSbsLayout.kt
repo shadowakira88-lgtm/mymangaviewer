@@ -12,19 +12,30 @@ import android.widget.FrameLayout
 import androidx.core.view.WindowInsetsCompat
 
 // KMK -->
-/** Calibration for [VrSbsLayout], similar to Kodi's zoom / pixel ratio / vertical shift. */
+/** Calibration for [VrSbsLayout]; the same set as in the other Elena apps. */
 data class VrCalibration(
-    /** UI size, 0.3 - 1.5. The layout is given `eye area / uiScale` of room and drawn at this scale. */
+    /** UI size x system zoom, 0.1 - 2.25. The layout is given `view size / uiScale` of room and drawn at this scale. */
     val uiScale: Float = 0.5f,
-    /** Fraction of each eye's half of the screen that is used, 0.5 - 1.0. */
-    val eyeFill: Float = 0.9f,
     /** Pixel ratio: horizontal stretch, 0.5 - 1.5. */
     val aspect: Float = 1f,
-    /** Moves the left image left and the right image right by this many pixels. */
-    val separationPx: Float = 0f,
-    /** Moves both images down by this many pixels. */
-    val offsetYPx: Float = 0f,
-)
+    /** Frame of each eye as fractions of its half of the screen: left, top, right, bottom. */
+    val frameL: Float = 0f,
+    val frameT: Float = 0f,
+    val frameR: Float = 1f,
+    val frameB: Float = 1f,
+    /** Offsets in pixels per eye (index 0 = left eye, 1 = right eye): eye distance, shifts and per-eye calibration. */
+    val offXPx: FloatArray = floatArrayOf(0f, 0f),
+    val offYPx: FloatArray = floatArrayOf(0f, 0f),
+    /** Outline the frame of each eye (shown while the VR settings are open). */
+    val guide: Boolean = false,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is VrCalibration && uiScale == other.uiScale && aspect == other.aspect &&
+            frameL == other.frameL && frameT == other.frameT && frameR == other.frameR && frameB == other.frameB &&
+            offXPx.contentEquals(other.offXPx) && offYPx.contentEquals(other.offYPx) && guide == other.guide
+
+    override fun hashCode(): Int = uiScale.hashCode() * 31 + frameL.hashCode() + guide.hashCode()
+}
 
 /**
  * Side-by-side (SBS) layout for phone VR goggles.
@@ -53,6 +64,11 @@ class VrSbsLayout(context: Context) : FrameLayout(context) {
         }
 
     private val dividerPaint = Paint().apply { color = Color.BLACK }
+    private val guidePaint = Paint().apply {
+        style = Paint.Style.STROKE
+        color = Color.YELLOW
+        isAntiAlias = true
+    }
     private val touchMatrix = Matrix()
 
     // Geometry of the current layout pass (window pixels).
@@ -70,8 +86,8 @@ class VrSbsLayout(context: Context) : FrameLayout(context) {
 
     private fun computeGeometry(width: Int, height: Int) {
         val c = calibration
-        contentW = width / 2f * c.eyeFill
-        contentH = height * c.eyeFill
+        contentW = width / 2f * (c.frameR - c.frameL).coerceIn(0.2f, 1f)
+        contentH = height * (c.frameB - c.frameT).coerceIn(0.2f, 1f)
         scaleX = c.uiScale * c.aspect
         scaleY = c.uiScale
     }
@@ -107,14 +123,10 @@ class VrSbsLayout(context: Context) : FrameLayout(context) {
     }
 
     /** Top-left corner, in window pixels, of the picture of [eye] (0 = left, 1 = right). */
-    private fun eyeOriginX(eye: Int): Float {
-        val half = width / 2f
-        val sep = calibration.separationPx
-        val centerX = half * eye + half / 2f + if (eye == 0) -sep else sep
-        return centerX - contentW / 2f
-    }
+    private fun eyeOriginX(eye: Int): Float =
+        width / 2f * eye + width / 2f * calibration.frameL + calibration.offXPx[eye]
 
-    private fun eyeOriginY(): Float = (height - contentH) / 2f + calibration.offsetYPx
+    private fun eyeOriginY(eye: Int): Float = height * calibration.frameT + calibration.offYPx[eye]
 
     override fun dispatchDraw(canvas: Canvas) {
         if (!vrEnabled) {
@@ -127,13 +139,30 @@ class VrSbsLayout(context: Context) : FrameLayout(context) {
         for (eye in 0..1) {
             canvas.save()
             canvas.clipRect(half * eye, 0, if (eye == 0) half else width, height)
-            canvas.translate(eyeOriginX(eye), eyeOriginY())
+            canvas.translate(eyeOriginX(eye), eyeOriginY(eye))
             canvas.scale(scaleX, scaleY)
             super.dispatchDraw(canvas)
             canvas.restore()
         }
 
         canvas.drawRect(half - 1f, 0f, half + 1f, height.toFloat(), dividerPaint)
+
+        if (calibration.guide) {
+            val d = resources.displayMetrics.density
+            guidePaint.strokeWidth = 2f * d
+            for (eye in 0..1) {
+                val x0 = eyeOriginX(eye)
+                val y0 = eyeOriginY(eye)
+                val cx = x0 + contentW / 2f
+                val cy = y0 + contentH / 2f
+                canvas.save()
+                canvas.clipRect(half * eye, 0, if (eye == 0) half else width, height)
+                canvas.drawRect(x0, y0, x0 + contentW, y0 + contentH, guidePaint)
+                canvas.drawLine(cx - 12f * d, cy, cx + 12f * d, cy, guidePaint)
+                canvas.drawLine(cx, cy - 12f * d, cx, cy + 12f * d, guidePaint)
+                canvas.restore()
+            }
+        }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -141,7 +170,7 @@ class VrSbsLayout(context: Context) : FrameLayout(context) {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             val eye = if (ev.x >= width / 2f) 1 else 0
             touchMatrix.reset()
-            touchMatrix.postTranslate(-eyeOriginX(eye), -eyeOriginY())
+            touchMatrix.postTranslate(-eyeOriginX(eye), -eyeOriginY(eye))
             touchMatrix.postScale(1f / scaleX, 1f / scaleY)
         }
         val mapped = MotionEvent.obtain(ev)
