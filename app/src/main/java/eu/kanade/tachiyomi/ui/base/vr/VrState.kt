@@ -1,0 +1,19 @@
+package eu.kanade.tachiyomi.ui.base.vr
+
+import android.content.Context
+import android.content.res.Configuration
+import eu.kanade.domain.ui.UiPreferences
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
+
+// KMK -->
+/**
+ * VR (side-by-side) is for landscape only: holding the phone in landscape shows the VR layout, holding it in
+ * portrait shows the normal layout. The "VR mode" preference only switches this landscape behaviour on or off.
+ */
+object VrState {
+    fun isActive(context: Context): Boolean =
+        Injekt.get<UiPreferences>().vrMode().get() &&
+            context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+}
+// KMK <--

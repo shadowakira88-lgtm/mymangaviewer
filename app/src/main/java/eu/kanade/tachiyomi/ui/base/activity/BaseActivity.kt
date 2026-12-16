@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.base.activity
 
 import android.content.Context
-import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -20,6 +19,7 @@ import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegate
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegateImpl
 import eu.kanade.tachiyomi.ui.base.vr.VrCalibration
 import eu.kanade.tachiyomi.ui.base.vr.VrSbsLayout
+import eu.kanade.tachiyomi.ui.base.vr.VrState
 import eu.kanade.tachiyomi.util.system.prepareTabletUiContext
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
@@ -71,7 +71,6 @@ open class BaseActivity :
 
         val uiPreferences = Injekt.get<UiPreferences>()
         val density = resources.displayMetrics.density
-        val initialOrientation = requestedOrientation
         var wasEnabled = false
 
         combine(
@@ -93,16 +92,16 @@ open class BaseActivity :
             .launchIn(lifecycleScope)
 
         uiPreferences.vrMode().changes()
-            .onEach { enabled ->
+            .onEach {
+                // VR only while the phone is held in landscape.
+                val enabled = VrState.isActive(this)
                 vr.vrEnabled = enabled
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
                 if (enabled) {
-                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     controller.hide(WindowInsetsCompat.Type.systemBars())
                     setCutoutMode(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES)
                 } else if (wasEnabled) {
-                    requestedOrientation = initialOrientation
                     controller.show(WindowInsetsCompat.Type.systemBars())
                     setCutoutMode(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT)
                 }

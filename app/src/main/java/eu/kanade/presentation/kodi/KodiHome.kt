@@ -1,5 +1,6 @@
 package eu.kanade.presentation.kodi
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -27,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,9 +68,137 @@ data class KodiPoster(val mangaId: Long, val cover: DomainMangaCover)
  * below it. The sub-entries of the highlighted menu item are listed right under it.
  * D-pad moves, A opens.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun KodiHome(
+    menu: List<KodiMenuEntry>,
+    posters: List<KodiPoster>,
+    onClickPoster: (Long) -> Unit,
+    updateLabel: String,
+    onUpdateAll: () -> Unit,
+) {
+    // Landscape = VR layout (menu across, sub-items under it). Portrait = menu from top to bottom,
+    // a tap opens the sub-menu on a new page.
+    if (isKodiPortrait()) {
+        KodiPortraitHome(menu, updateLabel, onUpdateAll)
+    } else {
+        KodiLandscapeHome(menu, posters, onClickPoster, updateLabel, onUpdateAll)
+    }
+}
+
+/** Portrait (non-VR) first page: the menu is a vertical list, a tap opens that menu's list on a new page. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun KodiPortraitHome(
+    menu: List<KodiMenuEntry>,
+    updateLabel: String,
+    onUpdateAll: () -> Unit,
+) {
+    var open by rememberSaveable { mutableIntStateOf(-1) }
+    val entry = menu.getOrNull(open)
+    if (entry != null) {
+        BackHandler { open = -1 }
+        KodiListPage(
+            title = entry.title,
+            items = entry.actions.map { action ->
+                KodiListItem(title = action.title, onLongClick = action.onMenu, onClick = action.onClick)
+            },
+        )
+        return
+    }
+
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    KodiWallpaperBox(fallback = Color.Black) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp)
+                .onKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyUp && event.key == Key.ButtonX) {
+                        onUpdateAll()
+                        true
+                    } else {
+                        false
+                    }
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(eu.kanade.tachiyomi.R.drawable.elena_logo),
+                    contentDescription = null,
+                    modifier = Modifier.padding(top = 24.dp).size(120.dp),
+                )
+                KodiUpdateButton(
+                    label = updateLabel,
+                    onClick = onUpdateAll,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                menu.forEachIndexed { index, menuEntry ->
+                    KodiPortraitMenuRow(
+                        title = menuEntry.title,
+                        onClick = { open = index },
+                        modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun KodiPortraitMenuRow(title: String, onClick: () -> Unit, modifier: Modifier) {
+    var hasFocus by remember { mutableStateOf(false) }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .onFocusChanged { hasFocus = it.isFocused }
+            .border(
+                BorderStroke(1.5.dp, if (hasFocus) QuartzBorder else Color(0xFF2A333C)),
+                RoundedCornerShape(4.dp),
+            )
+            .onKeyEvent { event ->
+                if (event.type == KeyEventType.KeyUp && event.key == Key.ButtonA) {
+                    onClick()
+                    true
+                } else {
+                    false
+                }
+            }
+            .combinedClickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            color = if (hasFocus) QuartzBlue else Color.White,
+            fontSize = 20.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(text = "\u203A", color = QuartzDim, fontSize = 22.sp)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun KodiLandscapeHome(
     menu: List<KodiMenuEntry>,
     posters: List<KodiPoster>,
     onClickPoster: (Long) -> Unit,

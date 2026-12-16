@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -113,25 +111,36 @@ private fun PrefPageBody(title: String, rows: List<PrefRow>, actions: @Composabl
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     val firstEntry = rows.indexOfFirst { it is PrefRow.Entry }
-    Row(
+    // KMK -->
+    // Landscape (VR): title panel on the left. Portrait: title on top, list below (each row shows its own subtitle).
+    val portrait = isKodiPortrait()
+    KodiSplit(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp),
-    ) {
-        Column(Modifier.width(220.dp).fillMaxHeight().padding(end = 16.dp)) {
-            Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                actions()
+        leftWidth = 220.dp,
+        topMaxHeight = 120.dp,
+        spacing = 8.dp,
+        left = { m ->
+            Column(m.padding(end = if (portrait) 0.dp else 16.dp)) {
+                Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    actions()
+                }
+                if (!portrait) {
+                    (rows.getOrNull(focused) as? PrefRow.Entry)?.subtitle?.let {
+                        Text(it, color = KodiDim, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+                    }
+                }
             }
-            (rows.getOrNull(focused) as? PrefRow.Entry)?.subtitle?.let {
-                Text(it, color = KodiDim, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
-            }
-        }
+        },
+        right = { m ->
         LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
+            modifier = m
                 .border(1.dp, Color(0xFF2A333C), RoundedCornerShape(4.dp)),
         ) {
             itemsIndexed(rows) { index, row ->
@@ -199,7 +208,9 @@ private fun PrefPageBody(title: String, rows: List<PrefRow>, actions: @Composabl
                 }
             }
         }
-    }
+        },
+    )
+    // KMK <--
 }
 
 @Composable

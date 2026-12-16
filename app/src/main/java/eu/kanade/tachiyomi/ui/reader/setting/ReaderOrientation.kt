@@ -18,7 +18,10 @@ enum class ReaderOrientation(
     val flagValue: Int,
 ) {
     DEFAULT(
-        ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED,
+        // KMK -->
+        // Follow the sensor like the rest of the app: landscape = VR layout, portrait = normal layout.
+        ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR,
+        // KMK <--
         MR.strings.label_default,
         Icons.Default.ScreenRotation,
         0x00000000,

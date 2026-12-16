@@ -11,6 +11,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -129,21 +131,28 @@ fun KodiListPage(
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 
+    // KMK -->
+    // Landscape (VR): title panel on the left, list on the right. Portrait: title on top, list below.
+    val portrait = isKodiPortrait()
+    // KMK <--
     KodiWallpaperBox(fallback = KodiBg) {
-    Row(
+    KodiSplit(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp),
-    ) {
+        leftWidth = 220.dp,
+        topMaxHeight = 360.dp,
+        spacing = 8.dp,
+        left = { m ->
         Column(
-            modifier = Modifier
-                .width(220.dp)
-                .fillMaxHeight()
-                .padding(end = 16.dp),
+            modifier = m.padding(end = if (portrait) 0.dp else 16.dp),
             verticalArrangement = Arrangement.Top,
         ) {
             Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            if (portrait) {
+                KodiPortraitHeader(items, headerActions, focused)
+            } else {
             headerActions.forEach { KodiHeaderButton(it) }
             items.getOrNull(focused)?.subtitle?.let {
                 Text(it, color = KodiDim, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
@@ -161,11 +170,12 @@ fun KodiListPage(
                 )
             }
             // KMK <--
+            }
         }
+        },
+        right = { m ->
         LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
+            modifier = m
                 .border(1.dp, Color(0xFF2A333C), RoundedCornerShape(4.dp)),
         ) {
             itemsIndexed(items) { index, item ->
@@ -243,9 +253,61 @@ fun KodiListPage(
                 }
             }
         }
-    }
+        },
+    )
     }
 }
+
+// KMK -->
+/** Portrait header of a list page: header buttons side by side, and the preview of the highlighted row. */
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
+@Composable
+private fun KodiPortraitHeader(items: List<KodiListItem>, headerActions: List<KodiListItem>, focused: Int) {
+    if (headerActions.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            headerActions.forEach { KodiHeaderButton(it) }
+        }
+    }
+    val current = items.getOrNull(focused)
+    if (items.any { it.preview != null || it.cover != null }) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(96.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            current?.cover?.let { MangaCover.Book(data = it, modifier = Modifier.fillMaxHeight()) }
+            current?.preview?.let {
+                coil3.compose.AsyncImage(
+                    model = it,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    modifier = Modifier.fillMaxHeight().widthIn(max = 160.dp),
+                )
+            }
+            current?.subtitle?.let {
+                Text(
+                    it,
+                    color = KodiDim,
+                    fontSize = 12.sp,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    } else {
+        current?.subtitle?.let {
+            Text(
+                it,
+                color = KodiDim,
+                fontSize = 12.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}
+// KMK <--
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

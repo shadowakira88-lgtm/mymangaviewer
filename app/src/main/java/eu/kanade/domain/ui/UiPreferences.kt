@@ -32,7 +32,10 @@ class UiPreferences(
     fun kodiWallpaperVersion() = preferenceStore.getLong("pref_kodi_wallpaper_version", 0L)
 
     /** Side-by-side (left/right eye) rendering for phone VR goggles. */
-    fun vrMode() = preferenceStore.getBoolean("pref_vr_mode_key", false)
+    // KMK -->
+    // On by default: landscape is the VR layout (the key changed when VR became landscape-only).
+    fun vrMode() = preferenceStore.getBoolean("pref_vr_landscape_key", true)
+    // KMK <--
 
     /** VR: UI size in percent. Smaller means more room for the layout in each eye. */
     fun vrUiScale() = preferenceStore.getInt("pref_vr_ui_scale", 50)

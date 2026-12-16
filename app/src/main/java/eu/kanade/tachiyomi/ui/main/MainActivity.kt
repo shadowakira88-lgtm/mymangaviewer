@@ -218,6 +218,11 @@ class MainActivity : BaseActivity() {
         val hasDebugOverlay = (isDebugBuildType || BuildConfig.BUILD_TYPE == "releaseTest")
         // SY <--
 
+        // KMK -->
+        // In VR (landscape) the first screen is drawn by the app itself so that it is split for both eyes;
+        // the system splash screen cannot be split, so it is removed as soon as possible.
+        val inAppSplash = isLaunch && eu.kanade.tachiyomi.ui.base.vr.VrState.isActive(this)
+        // KMK <--
         setComposeContent {
             val context = LocalContext.current
 
@@ -255,9 +260,11 @@ class MainActivity : BaseActivity() {
                     else -> null
                 }
             }
-            LaunchedEffect(kodiUi) {
+            // Full screen only in landscape (VR); portrait keeps the system bars.
+            val kodiPortrait = eu.kanade.presentation.kodi.isKodiPortrait()
+            LaunchedEffect(kodiUi, kodiPortrait) {
                 val controller = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
-                if (kodiUi) {
+                if (kodiUi && !kodiPortrait) {
                     controller.systemBarsBehavior =
                         androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     controller.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
@@ -485,6 +492,7 @@ class MainActivity : BaseActivity() {
             }
             // KMK -->
             previewLastVersion.set(previewCurrentVersion)
+            if (inAppSplash) eu.kanade.presentation.kodi.ElenaSplashOverlay(isReady = { ready })
             // KMK <--
 
             // SY -->
@@ -495,7 +503,13 @@ class MainActivity : BaseActivity() {
         val startTime = System.currentTimeMillis()
         splashScreen?.setKeepOnScreenCondition {
             val elapsed = System.currentTimeMillis() - startTime
-            elapsed <= SPLASH_MIN_DURATION || (!ready && elapsed <= SPLASH_MAX_DURATION)
+            // KMK -->
+            !inAppSplash && (
+                // KMK <--
+                elapsed <= SPLASH_MIN_DURATION || (!ready && elapsed <= SPLASH_MAX_DURATION)
+                // KMK -->
+                )
+            // KMK <--
         }
         setSplashScreenExitAnimation(splashScreen)
 

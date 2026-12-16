@@ -176,18 +176,20 @@ internal fun KodiLibraryList(
             )
         }
 
-        Row(
+        // KMK -->
+        // Landscape (VR): cover on the left, list on the right. Portrait: cover on top, list below.
+        eu.kanade.presentation.kodi.KodiSplit(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(contentPadding)
                 .padding(horizontal = 24.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
+            leftWeight = 0.38f,
+            topMaxHeight = 290.dp,
+            spacing = 24.dp,
+            left = { m ->
             // Left: cover + title
             Column(
-                modifier = Modifier
-                    .weight(0.38f)
-                    .fillMaxHeight(),
+                modifier = m,
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -241,14 +243,13 @@ internal fun KodiLibraryList(
                 )
                 // KMK <--
             }
-
+            },
+            right = { m ->
             // Right: VR toggle + list
             Column(
-                modifier = Modifier
-                    .weight(0.62f)
-                    .fillMaxHeight(),
+                modifier = m,
             ) {
-                KodiVrToggle()
+                if (!eu.kanade.presentation.kodi.isKodiPortrait()) KodiVrToggle()
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
@@ -283,7 +284,9 @@ internal fun KodiLibraryList(
                     }
                 }
             }
-        }
+            },
+        )
+        // KMK <--
     }
 }
 
@@ -455,17 +458,18 @@ internal fun KodiGroupList(
             )
         }
 
-        Row(
+        // KMK -->
+        eu.kanade.presentation.kodi.KodiSplit(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(contentPadding)
                 .padding(horizontal = 24.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
+            leftWeight = 0.38f,
+            topMaxHeight = 200.dp,
+            spacing = 24.dp,
+            left = { m ->
             Box(
-                modifier = Modifier
-                    .weight(0.38f)
-                    .fillMaxHeight(),
+                modifier = m,
                 contentAlignment = Alignment.Center,
             ) {
                 if (focusedCover != null) {
@@ -475,11 +479,10 @@ internal fun KodiGroupList(
                     )
                 }
             }
-
+            },
+            right = { m ->
             LazyColumn(
-                modifier = Modifier
-                    .weight(0.62f)
-                    .fillMaxHeight(),
+                modifier = m,
                 contentPadding = PaddingValues(vertical = 6.dp),
             ) {
                 itemsIndexed(
@@ -502,7 +505,9 @@ internal fun KodiGroupList(
                     )
                 }
             }
-        }
+            },
+        )
+        // KMK <--
     }
 }
 

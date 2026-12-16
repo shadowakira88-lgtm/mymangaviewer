@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -140,9 +141,12 @@ fun KodiMangaScreen(
             )
         }
 
-        Row(
+        // KMK -->
+        // Landscape (VR): details on the left, chapters on the right. Portrait: details on top, chapters below.
+        eu.kanade.presentation.kodi.KodiSplit(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 12.dp)
                 .onKeyEvent { event ->
                     // X (magnifier/update button): update this manga only
@@ -153,14 +157,13 @@ fun KodiMangaScreen(
                         false
                     }
                 },
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
+            leftWeight = 0.34f,
+            topMaxHeight = 300.dp,
+            spacing = 20.dp,
+            left = { m ->
             // Left: smaller poster (tap = update this manga), then the details underneath it
             Column(
-                modifier = Modifier
-                    .weight(0.34f)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
+                modifier = m.verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 var coverFocused by remember { mutableStateOf(false) }
@@ -266,11 +269,11 @@ fun KodiMangaScreen(
                 }
             }
 
+            },
+            right = { m ->
             // Right: the chapter list fills the whole space
             Column(
-                modifier = Modifier
-                    .weight(0.66f)
-                    .fillMaxHeight(),
+                modifier = m,
             ) {
                 Text(
                     text = "${chapters.size} ${stringResource(MR.strings.chapters)}",
@@ -299,7 +302,9 @@ fun KodiMangaScreen(
                     }
                 }
             }
-        }
+            },
+        )
+        // KMK <--
     }
     }
 }
