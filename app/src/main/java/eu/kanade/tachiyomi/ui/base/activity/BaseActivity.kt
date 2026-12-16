@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.ui.base.vr.VrGuide
 import eu.kanade.tachiyomi.ui.base.vr.VrSbsLayout
 import eu.kanade.tachiyomi.ui.base.vr.VrState
 import eu.kanade.tachiyomi.util.system.prepareTabletUiContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -80,7 +81,8 @@ open class BaseActivity :
             uiPreferences.vrCutL(), uiPreferences.vrCutR(), uiPreferences.vrCutT(), uiPreferences.vrCutB(),
             uiPreferences.vrLeftX(), uiPreferences.vrLeftY(), uiPreferences.vrRightX(), uiPreferences.vrRightY(),
         )
-        combine(prefs.map { it.changes() } + VrGuide.on) { v ->
+        val flows: List<Flow<Any>> = prefs.map { it.changes() } + VrGuide.on
+        combine<Any, VrCalibration>(flows) { v ->
             fun i(n: Int) = v[n] as Int
             val uiScale = i(0) / 100f * i(1) / 100f
             val bw = i(6) / 100f
