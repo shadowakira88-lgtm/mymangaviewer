@@ -1450,10 +1450,29 @@ class ReaderActivity : BaseActivity() {
         )
     }
 
+    // KMK -->
+    override fun restoreOrientation() {
+        setOrientation(viewModel.getMangaOrientation())
+    }
+    // KMK <--
+
     /**
      * Forces the user preferred [orientation] on the activity.
      */
     private fun setOrientation(orientation: Int) {
+        // KMK -->
+        // With VR mode on the reader follows the phone: landscape = VR (and it stays landscape), portrait = normal
+        // portrait reading. The reader's own orientation setting is only used when VR mode is off.
+        if (Injekt.get<eu.kanade.domain.ui.UiPreferences>().vrMode().get()) {
+            val flag = if (eu.kanade.tachiyomi.ui.base.vr.VrState.isActive(this)) {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            } else {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+            }
+            if (flag != requestedOrientation) requestedOrientation = flag
+            return
+        }
+        // KMK <--
         val newOrientation = ReaderOrientation.fromPreference(orientation)
         if (newOrientation.flag != requestedOrientation) {
             requestedOrientation = newOrientation.flag

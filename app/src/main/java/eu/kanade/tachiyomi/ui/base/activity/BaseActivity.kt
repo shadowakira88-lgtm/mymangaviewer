@@ -46,6 +46,11 @@ open class BaseActivity :
     // KMK -->
     private var vrLayout: VrSbsLayout? = null
 
+    /** VR was switched off: rotate with the sensor again. */
+    protected open fun restoreOrientation() {
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+    }
+
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
         installVrLayout()
@@ -116,10 +121,13 @@ open class BaseActivity :
                 vr.vrEnabled = enabled
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
                 if (enabled) {
+                    // Stay in landscape even when the phone is held upright.
+                    requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     controller.hide(WindowInsetsCompat.Type.systemBars())
                     setCutoutMode(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES)
                 } else if (wasEnabled) {
+                    restoreOrientation()
                     controller.show(WindowInsetsCompat.Type.systemBars())
                     setCutoutMode(WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT)
                 }
