@@ -48,7 +48,7 @@ open class BaseActivity :
 
     /** VR was switched off: rotate with the sensor again. */
     protected open fun restoreOrientation() {
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {

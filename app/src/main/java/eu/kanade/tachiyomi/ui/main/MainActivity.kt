@@ -221,6 +221,8 @@ class MainActivity : BaseActivity() {
         // KMK -->
         // In VR (landscape) the first screen is drawn by the app itself so that it is split for both eyes;
         // the system splash screen cannot be split, so it is removed as soon as possible.
+        // A fresh start decides again: landscape = VR (locked landscape), portrait = normal.
+        if (isLaunch) eu.kanade.tachiyomi.ui.base.vr.VrState.start(this)
         val inAppSplash = isLaunch && eu.kanade.tachiyomi.ui.base.vr.VrState.isActive(this)
         // KMK <--
         setComposeContent {

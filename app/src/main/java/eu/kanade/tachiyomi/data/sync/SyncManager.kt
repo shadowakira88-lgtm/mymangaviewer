@@ -329,7 +329,13 @@ class SyncManager(
 
     /** Restores app settings, source settings, extension repos, saved searches and feeds from [remote]. */
     suspend fun applyRemotePrefs(remote: Backup) {
-        val uri = writeSyncDataToCache(context, remote) ?: return
+        // Screen orientation / VR mode stay as set on this phone.
+        val filtered = remote.copy(
+            backupPreferences = remote.backupPreferences.filter {
+                it.key !in SupabaseDeltaSync.DEVICE_ONLY_PREFS
+            },
+        )
+        val uri = writeSyncDataToCache(context, filtered) ?: return
         BackupRestorer(context, BackupNotifier(context), true).restore(
             uri,
             RestoreOptions(

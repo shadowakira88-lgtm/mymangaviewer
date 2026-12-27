@@ -19,6 +19,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -91,6 +93,7 @@ private val OsdDim = Color(0xFFB0B0B0)
  * Reader menu in the style of the Kodi Quartz video OSD: title on top, a seek bar and a row of symbol buttons
  * at the bottom. Everything is focusable so a gamepad can drive it (D-pad moves, A selects).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun KodiReaderOsd(
     visible: Boolean,
@@ -236,10 +239,14 @@ fun KodiReaderOsd(
                 }
                 Spacer(Modifier.height(6.dp))
                 // KMK <--
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                // KMK -->
+                // Buttons wrap onto a second line when the screen is narrow (portrait), so all of them stay visible.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
+                    // KMK <--
                     OsdButton(
                         icon = Icons.Outlined.SkipPrevious,
                         enabled = hasPrevChapter,
@@ -255,7 +262,6 @@ fun KodiReaderOsd(
                         onClick = { onPageIndexChange(currentPage.coerceAtMost((totalPages - 1).coerceAtLeast(0))) },
                     )
                     OsdButton(icon = Icons.Outlined.SkipNext, enabled = hasNextChapter, onClick = onNextChapter)
-                    Spacer(Modifier.width(18.dp))
                     OsdButton(icon = Icons.Outlined.ChromeReaderMode, label = modeLabel, onClick = onCycleMode)
                     OsdButton(
                         icon = if (bookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
@@ -309,7 +315,11 @@ private fun OsdButton(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
-        if (label != null) Text(label, color = tint, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        // KMK -->
+        if (label != null) {
+            Text(label, color = tint, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        }
+        // KMK <--
     }
 }
 

@@ -19,6 +19,12 @@ object VrState {
     var landscapeLock = false
         private set
 
+    /** The app was opened from scratch: it is locked to landscape only if it is opened in landscape. */
+    fun start(context: Context) {
+        landscapeLock = Injekt.get<UiPreferences>().vrMode().get() &&
+            context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    }
+
     fun isActive(context: Context): Boolean {
         if (!Injekt.get<UiPreferences>().vrMode().get()) {
             landscapeLock = false

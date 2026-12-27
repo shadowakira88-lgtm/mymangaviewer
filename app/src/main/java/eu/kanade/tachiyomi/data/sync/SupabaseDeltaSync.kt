@@ -656,7 +656,10 @@ class SupabaseDeltaSync(
         val o = backupOptions
         val b = Backup(
             backupManga = emptyList(),
-            backupPreferences = backupCreator.backupAppPreferences(o),
+            // KMK -->
+            // Screen orientation / VR mode belong to each phone, they are not synced.
+            backupPreferences = backupCreator.backupAppPreferences(o).filter { it.key !in DEVICE_ONLY_PREFS },
+            // KMK <--
             backupSourcePreferences = backupCreator.backupSourcePreferences(o),
             backupExtensionStores = backupCreator.backupExtensionStores(o),
             backupSavedSearches = backupCreator.backupSavedSearches(o),
@@ -774,8 +777,13 @@ class SupabaseDeltaSync(
 
     // endregion
 
-    private companion object {
+    companion object {
         const val PREFS = "prefs.bin"
+
+        // KMK -->
+        /** Settings that are only meaningful on one phone: VR mode and the reader's screen orientation. */
+        val DEVICE_ONLY_PREFS = setOf("pref_vr_landscape_key", "pref_default_orientation_type_key")
+        // KMK <--
         const val CATS = "cats.json"
         const val EXT = "ext.json"
         const val MODE_NORMAL = 0

@@ -20,7 +20,7 @@ enum class ReaderOrientation(
     DEFAULT(
         // KMK -->
         // Follow the sensor like the rest of the app: landscape = VR layout, portrait = normal layout.
-        ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR,
+        ActivityInfo.SCREEN_ORIENTATION_SENSOR,
         // KMK <--
         MR.strings.label_default,
         Icons.Default.ScreenRotation,
