@@ -45,10 +45,10 @@ import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.util.collectAsState
 
 // KMK -->
-private val KodiBg = Color(0xFF0E1216)
-private val KodiBlue = Color(0xFF6CA9D9)
-private val KodiLine = Color(0xFFE0E0E0)
-private val KodiDim = Color(0xFFB0B0B0)
+private val KodiBg = KodiTheme.Bg
+private val KodiBlue = KodiTheme.Accent
+private val KodiLine = KodiTheme.Focus
+private val KodiDim = KodiTheme.Text2
 
 private sealed interface PrefRow {
     class Header(val title: String) : PrefRow
@@ -141,7 +141,7 @@ private fun PrefPageBody(title: String, rows: List<PrefRow>, actions: @Composabl
         right = { m ->
         LazyColumn(
             modifier = m
-                .border(1.dp, Color(0xFF2A333C), RoundedCornerShape(4.dp)),
+                .border(1.dp, KodiTheme.Hairline, RoundedCornerShape(4.dp)),
         ) {
             itemsIndexed(rows) { index, row ->
                 when (row) {
@@ -186,7 +186,7 @@ private fun PrefPageBody(title: String, rows: List<PrefRow>, actions: @Composabl
                             Text(
                                 row.title,
                                 color = when {
-                                    !row.enabled -> Color(0xFF707070)
+                                    !row.enabled -> KodiTheme.Text3
                                     hasFocus -> KodiBlue
                                     else -> Color.White
                                 },

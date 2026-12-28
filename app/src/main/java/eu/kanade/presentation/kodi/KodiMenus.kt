@@ -91,8 +91,8 @@ fun KodiContextMenu(title: String, items: List<KodiListItem>, onDismiss: () -> U
             modifier = Modifier
                 .width(300.dp)
                 .heightIn(max = 300.dp)
-                .background(Color(0xF0101418))
-                .border(1.dp, Color(0xFF8A929A))
+                .background(KodiTheme.Panel)
+                .border(1.dp, KodiTheme.Edge)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .padding(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -100,7 +100,7 @@ fun KodiContextMenu(title: String, items: List<KodiListItem>, onDismiss: () -> U
             if (title.isNotBlank()) {
                 Text(
                     text = title,
-                    color = Color(0xFFB8B8B8),
+                    color = KodiTheme.Text2,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
                     maxLines = 2,

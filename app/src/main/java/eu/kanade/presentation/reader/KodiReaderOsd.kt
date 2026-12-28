@@ -1,5 +1,6 @@
 package eu.kanade.presentation.reader
 
+import eu.kanade.presentation.kodi.KodiTheme
 import eu.kanade.tachiyomi.ui.base.vr.VrGuide
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.verticalScroll
@@ -85,9 +86,9 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 // KMK -->
-private val OsdBlue = Color(0xFF6CA9D9)
-private val OsdLine = Color(0xFFE0E0E0)
-private val OsdDim = Color(0xFFB0B0B0)
+private val OsdBlue = KodiTheme.Accent
+private val OsdLine = KodiTheme.Focus
+private val OsdDim = KodiTheme.Text2
 
 /**
  * Reader menu in the style of the Kodi Quartz video OSD: title on top, a seek bar and a row of symbol buttons
@@ -290,17 +291,21 @@ private fun OsdButton(
 ) {
     var hasFocus by remember { mutableStateOf(false) }
     val tint = when {
-        !enabled -> Color(0xFF555555)
+        !enabled -> KodiTheme.Disabled
         hasFocus || selected -> OsdBlue
-        else -> Color.White
+        else -> KodiTheme.Text1
     }
     Row(
         modifier = modifier
             .onFocusChanged { hasFocus = it.isFocused }
+            // KMK -->
+            .heightIn(min = 44.dp)
+            .background(if (hasFocus) KodiTheme.Raised else KodiTheme.Card, RoundedCornerShape(10.dp))
             .border(
-                BorderStroke(1.5.dp, if (hasFocus) OsdLine else Color(0xFF444444)),
-                RoundedCornerShape(4.dp),
+                BorderStroke(if (hasFocus) 1.5.dp else 1.dp, if (hasFocus) OsdLine else KodiTheme.Hairline),
+                RoundedCornerShape(10.dp),
             )
+            // KMK <--
             .onKeyEvent { event ->
                 if (enabled && event.type == KeyEventType.KeyUp && event.key == Key.ButtonA) {
                     onClick()
@@ -310,14 +315,14 @@ private fun OsdButton(
                 }
             }
             .combinedClickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
         // KMK -->
         if (label != null) {
-            Text(label, color = tint, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Text(label, color = tint, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
         }
         // KMK <--
     }
@@ -364,7 +369,7 @@ private fun OsdSeekBar(currentPage: Int, totalPages: Int, onPageIndexChange: (In
                     drawRect(Color(0x66FFFFFF), Offset(0f, y), Size(this.size.width, h))
                     val frac = if (totalPages > 0) currentPage.toFloat() / totalPages else 0f
                     drawRect(
-                        if (hasFocus) OsdBlue else Color(0xFFB8A04A),
+                        if (hasFocus) OsdBlue else KodiTheme.Text2,
                         Offset(0f, y),
                         Size(this.size.width * frac, h),
                     )
@@ -405,7 +410,7 @@ private fun KodiVrPanel(onClose: () -> Unit) {
     Column(
         modifier = Modifier
             .heightIn(max = 260.dp)
-            .background(Color(0xE6101418), RoundedCornerShape(6.dp))
+            .background(KodiTheme.PanelSoft, RoundedCornerShape(6.dp))
             .border(BorderStroke(1.dp, OsdBlue), RoundedCornerShape(6.dp))
             .padding(10.dp)
             .verticalScroll(rememberScrollState()),

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -50,9 +52,9 @@ import eu.kanade.presentation.manga.components.MangaCover
 import tachiyomi.domain.manga.model.MangaCover as DomainMangaCover
 
 // KMK -->
-private val QuartzBlue = Color(0xFF6CA9D9)
-private val QuartzBorder = Color(0xFFE0E0E0)
-private val QuartzDim = Color(0xFFB8B8B8)
+private val QuartzBlue = KodiTheme.Accent
+private val QuartzBorder = KodiTheme.Focus
+private val QuartzDim = KodiTheme.Text2
 
 data class KodiMenuAction(val title: String, val onMenu: (() -> Unit)? = null, val onClick: () -> Unit)
 
@@ -146,6 +148,7 @@ private fun KodiPortraitHome(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 menu.forEachIndexed { index, menuEntry ->
                     KodiPortraitMenuRow(
@@ -168,9 +171,11 @@ private fun KodiPortraitMenuRow(title: String, onClick: () -> Unit, modifier: Mo
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .onFocusChanged { hasFocus = it.isFocused }
+            .heightIn(min = 56.dp)
+            .background(if (hasFocus) KodiTheme.Raised else KodiTheme.Card, RoundedCornerShape(12.dp))
             .border(
-                BorderStroke(1.5.dp, if (hasFocus) QuartzBorder else Color(0xFF2A333C)),
-                RoundedCornerShape(4.dp),
+                BorderStroke(if (hasFocus) 1.5.dp else 1.dp, if (hasFocus) QuartzBorder else KodiTheme.Hairline),
+                RoundedCornerShape(12.dp),
             )
             .onKeyEvent { event ->
                 if (event.type == KeyEventType.KeyUp && event.key == Key.ButtonA) {
@@ -181,13 +186,13 @@ private fun KodiPortraitMenuRow(title: String, onClick: () -> Unit, modifier: Mo
                 }
             }
             .combinedClickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
-            color = if (hasFocus) QuartzBlue else Color.White,
-            fontSize = 20.sp,
+            color = if (hasFocus) QuartzBlue else KodiTheme.Text1,
+            fontSize = 18.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),

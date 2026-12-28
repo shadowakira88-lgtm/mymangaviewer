@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.presentation.kodi.KodiTheme
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.ui.manga.ChapterList
@@ -64,9 +65,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.api.get
 
 // KMK -->
-private val KodiBlue = Color(0xFF6CA9D9)
-private val KodiBorder = Color(0xFFE0E0E0)
-private val KodiDim = Color(0xFF8C8C8C)
+private val KodiBlue = KodiTheme.Accent
+private val KodiBorder = KodiTheme.Focus
+private val KodiDim = KodiTheme.Text3
 
 /**
  * Kodi-style manga page: poster on the left, details, action buttons and the chapter list on the
@@ -260,7 +261,7 @@ fun KodiMangaScreen(
                 manga.description?.trim()?.takeIf { it.isNotEmpty() }?.let {
                     Text(
                         text = it,
-                        color = Color(0xFFCFCFCF),
+                        color = KodiTheme.Text2,
                         fontSize = 11.sp,
                         maxLines = 8,
                         overflow = TextOverflow.Ellipsis,
@@ -391,7 +392,7 @@ private fun KodiButton(
         modifier = modifier
             .onFocusChanged { hasFocus = it.isFocused }
             .border(
-                border = BorderStroke(1.dp, if (hasFocus) KodiBorder else Color(0xFF555555)),
+                border = BorderStroke(1.dp, if (hasFocus) KodiBorder else KodiTheme.Hairline),
                 shape = RoundedCornerShape(3.dp),
             )
             .onKeyEvent { event ->

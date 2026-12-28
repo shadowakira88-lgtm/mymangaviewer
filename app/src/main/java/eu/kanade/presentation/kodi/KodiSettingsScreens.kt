@@ -98,10 +98,10 @@ import cafe.adriel.voyager.core.screen.Screen as VoyagerScreen
 import eu.kanade.presentation.kodi.KodiAlertDialog as AlertDialog
 
 // KMK -->
-private val KodiBg = Color(0xFF0E1216)
-private val KodiBlue = Color(0xFF6CA9D9)
-private val KodiLine = Color(0xFFE0E0E0)
-private val KodiDim = Color(0xFFB0B0B0)
+private val KodiBg = KodiTheme.Bg
+private val KodiBlue = KodiTheme.Accent
+private val KodiLine = KodiTheme.Focus
+private val KodiDim = KodiTheme.Text2
 
 data class KodiListItem(
     val title: String,
@@ -176,7 +176,7 @@ fun KodiListPage(
         right = { m ->
         LazyColumn(
             modifier = m
-                .border(1.dp, Color(0xFF2A333C), RoundedCornerShape(4.dp)),
+                .border(1.dp, KodiTheme.Hairline, RoundedCornerShape(4.dp)),
         ) {
             itemsIndexed(items) { index, item ->
                 var hasFocus by remember { mutableStateOf(false) }
@@ -321,7 +321,7 @@ private fun KodiHeaderButton(item: KodiListItem) {
             .padding(top = 10.dp)
             .onFocusChanged { hasFocus = it.isFocused }
             .border(
-                BorderStroke(1.5.dp, if (hasFocus) KodiLine else Color(0xFF555555)),
+                BorderStroke(1.5.dp, if (hasFocus) KodiLine else KodiTheme.Hairline),
                 RoundedCornerShape(3.dp),
             )
             .onKeyEvent { event ->

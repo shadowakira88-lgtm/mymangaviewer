@@ -175,8 +175,8 @@ private fun KodiAlertPanel(
                     .fillMaxWidth(0.92f)
                     .widthIn(max = 460.dp)
                     .heightIn(max = 340.dp)
-                    .background(Color(0xF0101418))
-                    .border(1.dp, Color(0xFF8A929A))
+                    .background(KodiTheme.Panel)
+                    .border(1.dp, KodiTheme.Edge)
                     .pointerInput(Unit) { detectTapGestures { } }
                     .padding(16.dp)
                     .focusRequester(focus)
@@ -270,8 +270,8 @@ private fun BoxScope.KodiToastOverlay(state: KodiToastState) {
             .align(Alignment.BottomCenter)
             .padding(bottom = 36.dp, start = 24.dp, end = 24.dp)
             .widthIn(max = 420.dp)
-            .background(Color(0xE6101418), RoundedCornerShape(6.dp))
-            .border(1.dp, Color(0xFF8A929A), RoundedCornerShape(6.dp))
+            .background(KodiTheme.PanelSoft, RoundedCornerShape(6.dp))
+            .border(1.dp, KodiTheme.Edge, RoundedCornerShape(6.dp))
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
         Text(text = text, color = Color.White, fontSize = 15.sp, maxLines = 3)

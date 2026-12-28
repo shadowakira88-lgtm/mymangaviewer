@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.material3.ripple
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.node.DelegatableNode
@@ -59,7 +58,7 @@ private class KodiFocusNode(
         drawContent()
         if (focused) {
             drawRoundRect(
-                color = Color(0xFFE0E0E0),
+                color = KodiTheme.Focus,
                 cornerRadius = CornerRadius(4.dp.toPx()),
                 style = Stroke(width = 2.dp.toPx()),
             )

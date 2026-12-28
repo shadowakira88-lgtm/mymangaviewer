@@ -34,8 +34,8 @@ fun KodiStatusPopup(text: String?, modifier: Modifier = Modifier) {
                 color = Color.White,
                 fontSize = 13.sp,
                 modifier = Modifier
-                    .background(Color(0xE6101418), RoundedCornerShape(4.dp))
-                    .border(BorderStroke(1.dp, Color(0xFF6CA9D9)), RoundedCornerShape(4.dp))
+                    .background(KodiTheme.PanelSoft, RoundedCornerShape(4.dp))
+                    .border(BorderStroke(1.dp, KodiTheme.Accent), RoundedCornerShape(4.dp))
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }

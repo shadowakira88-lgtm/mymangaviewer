@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.category.visualName
+import eu.kanade.presentation.kodi.KodiTheme
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import eu.kanade.tachiyomi.util.system.toast
@@ -65,9 +66,9 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 // KMK -->
-private val KodiFocusBlue = Color(0xFF6CA9D9)
-private val KodiSourceText = Color(0xFFD5DBE1)
-private val KodiGroupText = Color(0xFF9FB3C6)
+private val KodiFocusBlue = KodiTheme.Accent
+private val KodiSourceText = KodiTheme.Text1
+private val KodiGroupText = KodiTheme.Text2
 
 private suspend fun kodiQueueDownload(manga: tachiyomi.domain.manga.model.Manga): Int =
     eu.kanade.presentation.kodi.queueMangaDownload(manga)
@@ -83,7 +84,7 @@ private fun KodiDownloadBox(text: String, onClick: () -> Unit) {
             .padding(top = 8.dp)
             .onFocusChanged { hasFocus = it.isFocused }
             .border(
-                BorderStroke(1.dp, if (hasFocus) Color(0xFFE0E0E0) else Color(0xFF555555)),
+                BorderStroke(1.dp, if (hasFocus) KodiTheme.Focus else KodiTheme.Hairline),
                 RoundedCornerShape(3.dp),
             )
             .onKeyEvent { event ->
@@ -98,7 +99,7 @@ private fun KodiDownloadBox(text: String, onClick: () -> Unit) {
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
 }
-private val KodiBorder = Color(0xFFE0E0E0)
+private val KodiBorder = KodiTheme.Focus
 
 private fun LibraryManga.toCover() = DomainMangaCover(
     mangaId = manga.id,
@@ -375,7 +376,7 @@ private fun KodiRow(
             Text(
                 text = title,
                 color = when {
-                    isSelected -> Color(0xFFFFC857)
+                    isSelected -> KodiTheme.Accent
                     active -> KodiFocusBlue
                     else -> Color.White
                 },
@@ -408,11 +409,11 @@ private fun KodiRow(
         if (badge != null) {
             Text(
                 text = badge,
-                color = Color(0xFFCCCCCC),
+                color = KodiTheme.Text2,
                 fontSize = 10.sp,
                 modifier = Modifier
                     .padding(start = 8.dp)
-                    .border(1.dp, Color(0xFF888888), RoundedCornerShape(2.dp))
+                    .border(1.dp, KodiTheme.Edge, RoundedCornerShape(2.dp))
                     .padding(horizontal = 4.dp, vertical = 1.dp),
             )
         }
@@ -525,7 +526,7 @@ private fun KodiVrToggle() {
     ) {
         Text(
             text = stringResource(if (enabled) KMR.strings.vr_mode_on else KMR.strings.vr_mode_off),
-            color = if (hasFocus) KodiFocusBlue else Color(0xFFB0B0B0),
+            color = if (hasFocus) KodiFocusBlue else KodiTheme.Text2,
             fontSize = 12.sp,
             modifier = Modifier
                 .onFocusChanged { hasFocus = it.isFocused }

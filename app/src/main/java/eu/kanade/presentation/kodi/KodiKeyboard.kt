@@ -56,7 +56,7 @@ fun KodiKeyboardDialog(
     // mirrored for both eyes in VR mode.
     BackHandler(onBack = onDismiss)
     run {
-        KodiWallpaperBox(fallback = Color(0xFF0E1216)) {
+        KodiWallpaperBox(fallback = KodiTheme.Bg) {
             Column(
                 modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 32.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -66,7 +66,7 @@ fun KodiKeyboardDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(BorderStroke(1.5.dp, Color(0xFF6CA9D9)), RoundedCornerShape(4.dp))
+                        .border(BorderStroke(1.5.dp, KodiTheme.Accent), RoundedCornerShape(4.dp))
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                 ) {
                     Text(

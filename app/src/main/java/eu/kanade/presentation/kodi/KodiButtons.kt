@@ -44,15 +44,15 @@ fun KodiIconButton(
 ) {
     var hasFocus by remember { mutableStateOf(false) }
     val tint = when {
-        !enabled -> Color(0xFF555555)
-        hasFocus || selected -> Color(0xFF6CA9D9)
+        !enabled -> KodiTheme.Disabled
+        hasFocus || selected -> KodiTheme.Accent
         else -> Color.White
     }
     Row(
         modifier = modifier
             .onFocusChanged { hasFocus = it.isFocused }
             .border(
-                BorderStroke(1.5.dp, if (hasFocus) Color(0xFFE0E0E0) else Color(0xFF444444)),
+                BorderStroke(1.5.dp, if (hasFocus) KodiTheme.Focus else KodiTheme.Hairline),
                 RoundedCornerShape(4.dp),
             )
             .onKeyEvent { event ->
