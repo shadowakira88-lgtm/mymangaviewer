@@ -2,6 +2,7 @@ package eu.kanade.presentation.kodi
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,10 +11,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,10 +31,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.tachiyomi.ui.base.vr.VrState
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -44,6 +57,72 @@ private val KeyRows = listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm.-
 fun KodiKeyboardDialog(
     title: String,
     initial: String = "",
+    onDismiss: () -> Unit,
+    onDone: (String) -> Unit,
+) {
+    // VR mode: the in-app keyboard (gamepad friendly). Normal mode: the phone's own keyboard.
+    val context = LocalContext.current
+    val vr = remember { VrState.isActive(context) }
+    if (vr) {
+        KodiOnScreenKeyboard(title, initial, onDismiss, onDone)
+    } else {
+        KodiSystemKeyboardDialog(title, initial, onDismiss, onDone)
+    }
+}
+
+@Composable
+private fun KodiSystemKeyboardDialog(
+    title: String,
+    initial: String,
+    onDismiss: () -> Unit,
+    onDone: (String) -> Unit,
+) {
+    var value by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        runCatching { focus.requestFocus() }
+        keyboard?.show()
+    }
+    BackHandler(onBack = onDismiss)
+    KodiWallpaperBox(fallback = KodiTheme.Bg) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .imePadding()
+                .padding(horizontal = 24.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(title, color = KodiTheme.Text1, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+            BasicTextField(
+                value = value,
+                onValueChange = { value = it },
+                singleLine = true,
+                textStyle = TextStyle(color = KodiTheme.Text1, fontSize = 20.sp),
+                cursorBrush = SolidColor(KodiTheme.Accent),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onDone(value.text.trim()) }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focus)
+                    .background(KodiTheme.Card, RoundedCornerShape(10.dp))
+                    .border(BorderStroke(1.5.dp, KodiTheme.Accent), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                KodiIconButton(label = stringResource(MR.strings.action_ok), onClick = { onDone(value.text.trim()) })
+                KodiIconButton(label = stringResource(MR.strings.action_cancel), onClick = onDismiss)
+            }
+        }
+    }
+}
+
+@Composable
+private fun KodiOnScreenKeyboard(
+    title: String,
+    initial: String,
     onDismiss: () -> Unit,
     onDone: (String) -> Unit,
 ) {
