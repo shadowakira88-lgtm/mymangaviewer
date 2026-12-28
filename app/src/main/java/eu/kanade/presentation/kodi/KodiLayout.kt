@@ -35,6 +35,8 @@ fun KodiSplit(
     leftWeight: Float = 0.5f,
     topMaxHeight: Dp = 300.dp,
     spacing: Dp = 0.dp,
+    // Landscape only: show the right pane on the left side.
+    swapInLandscape: Boolean = false,
 ) {
     if (isKodiPortrait()) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing / 2)) {
@@ -43,6 +45,11 @@ fun KodiSplit(
         }
     } else {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(spacing)) {
+            if (swapInLandscape) {
+                right(Modifier.weight(1f - leftWeight).fillMaxHeight())
+                left(Modifier.weight(leftWeight).fillMaxHeight())
+                return@Row
+            }
             left(
                 if (leftWidth != null) {
                     Modifier.width(leftWidth).fillMaxHeight()

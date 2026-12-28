@@ -95,10 +95,21 @@ fun KodiMangaScreen(
     val chapters = state.processedChapters
     val isReading = remember(state.chapters) { state.chapters.any { it.chapter.read } }
     val firstFocus = remember { FocusRequester() }
+    // KMK -->
+    val firstChapterFocus = remember { FocusRequester() }
+    val landscapeVr = !eu.kanade.presentation.kodi.isKodiPortrait()
+    // KMK <--
     var menuChapter by remember { mutableStateOf<ChapterList.Item?>(null) }
 
     LaunchedEffect(Unit) {
-        runCatching { firstFocus.requestFocus() }
+        // KMK -->
+        // VR (landscape): the chapter list is on the left, so start there to pick an episode with the keypad
+        if (landscapeVr && chapters.isNotEmpty()) {
+            runCatching { firstChapterFocus.requestFocus() }
+        } else {
+            runCatching { firstFocus.requestFocus() }
+        }
+        // KMK <--
     }
 
     eu.kanade.presentation.kodi.KodiMenuHost(
@@ -143,7 +154,7 @@ fun KodiMangaScreen(
         }
 
         // KMK -->
-        // Landscape (VR): details on the left, chapters on the right. Portrait: details on top, chapters below.
+        // Landscape (VR): chapters on the left (keypad picks an episode first), details on the right. Portrait: details on top, chapters below.
         eu.kanade.presentation.kodi.KodiSplit(
             modifier = Modifier
                 .fillMaxSize()
@@ -159,6 +170,7 @@ fun KodiMangaScreen(
                     }
                 },
             leftWeight = 0.34f,
+            swapInLandscape = true,
             topMaxHeight = 300.dp,
             spacing = 20.dp,
             left = { m ->
@@ -274,14 +286,17 @@ fun KodiMangaScreen(
             right = { m ->
             // Right: the chapter list fills the whole space
             Column(
-                modifier = m,
+                modifier = m
+                    .background(KodiTheme.Bg.copy(alpha = 0.62f), RoundedCornerShape(12.dp))
+                    .border(1.dp, KodiTheme.Hairline, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
             ) {
                 Text(
                     text = "${chapters.size} ${stringResource(MR.strings.chapters)}",
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(bottom = 4.dp),
+                    modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
                 )
 
                 LazyColumn(
@@ -292,6 +307,11 @@ fun KodiMangaScreen(
                 ) {
                     items(chapters, key = { it.id }) { item ->
                         KodiChapterRow(
+                            modifier = if (item == chapters.first()) {
+                                Modifier.focusRequester(firstChapterFocus)
+                            } else {
+                                Modifier
+                            },
                             title = item.chapter.name,
                             date = item.chapter.dateUpload,
                             isRead = item.chapter.read,
@@ -411,6 +431,7 @@ private fun KodiButton(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun KodiChapterRow(
+    modifier: Modifier = Modifier,
     title: String,
     date: Long,
     isRead: Boolean,
@@ -421,12 +442,12 @@ private fun KodiChapterRow(
 ) {
     var hasFocus by remember { mutableStateOf(false) }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .onFocusChanged { hasFocus = it.isFocused }
             .border(
                 border = BorderStroke(1.5.dp, if (hasFocus) KodiBorder else Color.Transparent),
-                shape = RoundedCornerShape(3.dp),
+                shape = RoundedCornerShape(6.dp),
             )
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyUp) {
@@ -457,7 +478,7 @@ private fun KodiChapterRow(
             color = when {
                 hasFocus -> KodiBlue
                 isRead -> KodiDim
-                else -> Color.White
+                else -> KodiTheme.Text1
             },
             fontSize = 14.sp,
             maxLines = 1,
